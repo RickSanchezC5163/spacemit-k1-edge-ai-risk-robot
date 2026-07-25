@@ -5,3 +5,6 @@ SUBSYSTEM=="tty", KERNEL=="ttyACM*", ATTRS{idVendor}=="1a86", ATTRS{idProduct}==
 # The two CH340 adapters have no serial number, but their bcdDevice revisions differ.
 SUBSYSTEM=="tty", KERNEL=="ttyUSB*", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="7523", ATTRS{bcdDevice}=="0264", MODE="0660", GROUP="dialout", SYMLINK+="arm_bus"
 SUBSYSTEM=="tty", KERNEL=="ttyUSB*", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="7523", ATTRS{bcdDevice}=="8134", MODE="0660", GROUP="dialout", SYMLINK+="k1_syn6288"
+
+# Hiwonder/xArm Micro-USB controller. Its HID payload wraps the same 0x55 protocol.
+SUBSYSTEM=="hidraw", KERNEL=="hidraw*", ATTRS{idVendor}=="0483", ATTRS{idProduct}=="5750", MODE="0660", GROUP="dialout", SYMLINK+="arm_hid"

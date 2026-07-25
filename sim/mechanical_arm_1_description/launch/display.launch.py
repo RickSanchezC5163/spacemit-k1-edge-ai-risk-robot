@@ -7,7 +7,8 @@ from launch_ros.substitutions import FindPackageShare
 
 HOME_JOINT_ZEROS = {
     "zeros": {
-        # Calibrated from joint_state_publisher_gui on 2026-07-12.
+        # RViz/SW2URDF home visually validated against the real arm.
+        # Servo calibration uses a separate actuator coordinate system.
         "j1": 0.415948,
         "j2": -1.5708,
         "j3": 1.8,

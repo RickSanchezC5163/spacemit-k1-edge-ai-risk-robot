@@ -1,0 +1,112 @@
+{
+  "schema_version": "arm_joint_calibration_v1",
+  "status": "candidate_rviz_validation",
+  "measured_at": "2026-07-25",
+  "hardware_write_approved": false,
+  "angle_convention": {
+    "unit": "degree",
+    "j1_positive": "left_yaw",
+    "j2_positive": "forward_pitch_after_j3_clearance",
+    "j3_positive": "forward_unfold",
+    "j4": "locked_at_initial_pulse"
+  },
+  "zero_pose": {
+    "name": "all_up_geometric_zero",
+    "pulses": {"1": 507, "2": 418, "3": 0, "4": 259, "5": 469},
+    "joints_deg": {"j1": 0.0, "j2": 0.0, "j3": 0.0, "j4": 0.0},
+    "gripper_state": "closed"
+  },
+  "j1_piecewise": {
+    "zero_pulse": 507,
+    "negative_anchor": {"angle_deg": -90.0, "pulse": 127},
+    "positive_anchor": {"angle_deg": 90.0, "pulse": 903},
+    "negative_pulse_per_degree": 4.222222222222222,
+    "positive_pulse_per_degree": 4.4
+  },
+  "j2_j3_coupled": {
+    "pulse_zero": {"2": 418, "3": 0},
+    "degrees_from_pulse_delta": [
+      [-0.2266572455261038, 0.005691175378930554],
+      [0.0007423272233387679, 0.09823463588849696]
+    ],
+    "pulse_delta_from_degrees": [
+      [-4.411111111111111, 0.25555555555555554],
+      [0.03333333333333333, 10.177777777777777]
+    ],
+    "anchors": [
+      {"name": "all_up", "j2_deg": 0.0, "j3_deg": 0.0, "pulse_2": 418, "pulse_3": 0},
+      {"name": "j3_unfolded_90", "j2_deg": 0.0, "j3_deg": 90.0, "pulse_2": 441, "pulse_3": 916},
+      {"name": "j2_forward_90_j3_90", "j2_deg": 90.0, "j3_deg": 90.0, "pulse_2": 44, "pulse_3": 919}
+    ]
+  },
+  "j4_lock": {
+    "pulse": 259,
+    "joint_angle_deg": 0.0,
+    "planning_mode": "locked_not_planned"
+  },
+  "gripper": {
+    "servo_id": 5,
+    "states": {"closed": 469, "half_open": 338, "fully_open": 212}
+  },
+  "urdf_mapping": {
+    "status": "provisional_j3_j4_two_point_visual_check",
+    "reference_pose": "live_readback_home_20260726",
+    "reference_pulses": {"1": 498, "2": 717, "3": 564, "4": 248},
+    "reference_urdf_rad": {
+      "j1": 0.415948,
+      "j2": -1.5708,
+      "j3": 1.92,
+      "j4": -0.636802
+    },
+    "geometric_delta_sign": {"j1": -1.0, "j2": 1.0, "j3": -1.0},
+    "j3_live_mapping": {
+      "model": "anchored_coupled_geometric_scale",
+      "reference_pulses": {"2": 717, "3": 564},
+      "reference_urdf_rad": 1.92,
+      "coupled_geometric_delta_scale": -2.544927232017912,
+      "source": "Scale from two captured points; zero re-anchored to the previously confirmed live home",
+      "approved": false
+    },
+    "j4_live_mapping": {
+      "model": "anchored_servo_pulse_linear",
+      "reference_pulse": 248.0,
+      "reference_urdf_rad": -0.636802,
+      "rad_per_pulse": -0.004770634783272052,
+      "source": "Scale from two visually aligned points; zero re-anchored to the previously confirmed live home",
+      "approved": false
+    },
+    "note": "J1/J2 are live-validated. J3/J4 are provisional two-point mappings for RViz comparison only."
+  },
+  "poses": {
+    "live_readback_home_20260726": {
+      "pulses": {"1": 498, "2": 717, "3": 564, "4": 248, "5": 484},
+      "joints_rad": {
+        "j1": 0.415948,
+        "j2": -1.5708,
+        "j3": 1.92,
+        "j4": -0.636802
+      },
+      "source": "Hiwonder USB-HID 0x15 live readback; operator confirmed physical home"
+    },
+    "startup_home": {
+      "pulses": {"1": 497, "2": 716, "3": 559, "4": 259, "5": 469},
+      "joints_deg": {
+        "j1": -2.3684210526315788,
+        "j2": -64.36249212995675,
+        "j3": 55.134374974224755,
+        "j4": 0.0
+      }
+    },
+    "validated_target_q2_30_q3_90": {
+      "pulses": {"1": 507, "2": 309, "3": 917, "4": 259, "5": 469},
+      "joints_deg": {"j1": 0.0, "j2": 29.924, "j3": 90.0, "j4": 0.0},
+      "hardware_observation": "Reached without gross lidar or chassis collision; returned through the guarded reverse path."
+    }
+  },
+  "validation_pending": [
+    "Record the q2=0 q3=45 intermediate pulse pair.",
+    "Record the q2=45 q3=90 intermediate pulse pair.",
+    "Measure base_link to arm base and J4 to tool-center-point transforms.",
+    "Verify the calibrated poses visually in RViz before any Ubuntu serial write."
+  ]
+}

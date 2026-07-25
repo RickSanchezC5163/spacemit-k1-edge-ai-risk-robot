@@ -16,6 +16,12 @@
         <color rgba="0.75294 0.75294 0.75294 1" />
       </material>
     </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://mechanical_arm_1_description/meshes/base_link.STL" />
+      </geometry>
+    </collision>
   </link>
   <link name="Link1">
     <inertial>
@@ -32,6 +38,12 @@
         <color rgba="0.75294 0.75294 0.75294 1" />
       </material>
     </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://mechanical_arm_1_description/meshes/Link1.STL" />
+      </geometry>
+    </collision>
   </link>
   <joint name="j1" type="revolute">
     <origin xyz="0.0466 -0.078476 -0.046289" rpy="0 1.5708 0" />
@@ -41,7 +53,8 @@
     <limit lower="-1.5708" upper="1.5708" effort="2.0" velocity="1.0" />
   </joint>
   <joint name="base_axis_fix" type="fixed">
-    <origin xyz="0 0 0" rpy="0 -1.5708 0" />
+    <!-- Field alignment: the physical arm axis is 3 cm to +X of the D435/base reference. -->
+    <origin xyz="0.03 0 0" rpy="0 -1.5708 0" />
     <parent link="base_link" />
     <child link="arm_base_link" />
   </joint>
@@ -60,13 +73,20 @@
         <color rgba="0.75294 0.75294 0.75294 1" />
       </material>
     </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://mechanical_arm_1_description/meshes/Link2.STL" />
+      </geometry>
+    </collision>
   </link>
   <joint name="j2" type="revolute">
     <origin xyz="0.025109 0.011696 0.0466" rpy="0 0 0" />
     <parent link="Link1" />
     <child link="Link2" />
     <axis xyz="-0.90648 -0.42225 0" />
-    <limit lower="-1.5708" upper="1.2217" effort="2.0" velocity="1.0" />
+    <!-- RViz-only validation range: allow j2 to reach 90 degrees. -->
+    <limit lower="-1.5708" upper="1.5708" effort="2.0" velocity="1.0" />
   </joint>
   <link name="Link3">
     <inertial>
@@ -83,6 +103,12 @@
         <color rgba="0.75294 0.75294 0.75294 1" />
       </material>
     </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://mechanical_arm_1_description/meshes/Link3.STL" />
+      </geometry>
+    </collision>
   </link>
   <joint name="j3" type="revolute">
     <origin xyz="-0.067934 0.025532 0.17282" rpy="0 0 0" />
@@ -106,6 +132,12 @@
         <color rgba="0.75294 0.75294 0.75294 1" />
       </material>
     </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://mechanical_arm_1_description/meshes/Link4.STL" />
+      </geometry>
+    </collision>
   </link>
   <joint name="j4" type="revolute">
     <origin xyz="0.042971 0.040611 0.033065" rpy="0 0 0" />

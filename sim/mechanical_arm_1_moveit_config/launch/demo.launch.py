@@ -6,15 +6,17 @@ from launch.conditions import IfCondition
 from launch.substitutions import Command, LaunchConfiguration, PathJoinSubstitution
 from launch.substitutions import FindExecutable
 from launch_ros.actions import Node
+from launch_ros.parameter_descriptions import ParameterValue
 from launch_ros.substitutions import FindPackageShare
 
 
 HOME_JOINT_ZEROS = {
     "zeros": {
-        # Calibrated from joint_state_publisher_gui on 2026-07-12.
+        # RViz/SW2URDF home visually validated against the real arm.
+        # Servo calibration uses a separate actuator coordinate system.
         "j1": 0.415948,
         "j2": -1.5708,
-        "j3": 1.8,
+        "j3": 1.92,
         "j4": -0.636802,
     }
 }
@@ -40,7 +42,10 @@ def generate_launch_description():
     rviz_config = PathJoinSubstitution([moveit_pkg, "config", "moveit.rviz"])
 
     robot_description = {
-        "robot_description": Command([FindExecutable(name="xacro"), " ", robot_urdf])
+        "robot_description": ParameterValue(
+            Command([FindExecutable(name="xacro"), " ", robot_urdf]),
+            value_type=str,
+        )
     }
     robot_description_semantic = {
         "robot_description_semantic": semantic_file.read_text(encoding="utf-8")
@@ -56,10 +61,15 @@ def generate_launch_description():
             moveit_share_dir, "config/joint_limits.yaml"
         )
     }
-    ompl = {"ompl": load_yaml(moveit_share_dir, "config/ompl_planning.yaml")}
+    ompl = {
+        "planning_pipelines": ["ompl"],
+        "default_planning_pipeline": "ompl",
+        "ompl": load_yaml(moveit_share_dir, "config/ompl_planning.yaml"),
+    }
     controllers = load_yaml(moveit_share_dir, "config/moveit_controllers.yaml")
     scene_monitor = load_yaml(moveit_share_dir, "config/planning_scene_monitor.yaml")
     attach_to_chassis = LaunchConfiguration("attach_to_chassis")
+    use_joint_state_gui = LaunchConfiguration("use_joint_state_gui")
 
     move_group_params = [
         robot_description,
@@ -80,6 +90,14 @@ def generate_launch_description():
                 description=(
                     "Publish base_footprint -> base_link so the arm and head "
                     "camera move with the tracked chassis TF tree."
+                ),
+            ),
+            DeclareLaunchArgument(
+                "use_joint_state_gui",
+                default_value="true",
+                description=(
+                    "Start joint_state_publisher_gui. Set false when real arm "
+                    "feedback owns /joint_states."
                 ),
             ),
             Node(
@@ -109,6 +127,7 @@ def generate_launch_description():
                 package="joint_state_publisher_gui",
                 executable="joint_state_publisher_gui",
                 parameters=[HOME_JOINT_ZEROS],
+                condition=IfCondition(use_joint_state_gui),
                 output="screen",
             ),
             Node(

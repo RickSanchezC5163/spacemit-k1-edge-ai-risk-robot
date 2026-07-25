@@ -133,14 +133,14 @@
   },
 
   "serial": {
-    "port_linux": "/dev/ttyUSB0",
+    "port_linux": "/dev/arm_bus",
     "port_jetson": "/dev/ttyTHS1",
     "port_riscv": "/dev/ttyS1",
     "baudrate": 9600,
     "timeout_s": 0.5,
     "write_delay_ms": 20,
     "max_consecutive_write_errors": 3,
-    "_note": "Port depends on platform. K1 Muse Pi Pro likely /dev/ttyS1 or USB UART."
+    "_note": "port_linux is the verified x86 Ubuntu symlink. port_riscv remains an unverified K1 placeholder; verify the K1 device before hardware execution."
   },
 
   "protocol": {

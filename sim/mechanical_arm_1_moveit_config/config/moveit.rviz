@@ -20,6 +20,18 @@ Visualization Manager:
       Enabled: true
       Move Group Namespace: ""
       Name: MotionPlanning
+      Planned Path:
+        Loop Animation: true
+        Robot Alpha: 0.35
+        Show Robot Collision: false
+        Show Robot Visual: true
+        Show Trail: false
+        State Display Time: 0.08 s
+        Trajectory Topic: /display_planned_path
+      Planning Request:
+        Interactive Marker Size: 0
+        Query Goal State: false
+        Query Start State: false
       Planning Group: arm
       Planning Scene Topic: /monitored_planning_scene
       Robot Description: robot_description
@@ -27,15 +39,28 @@ Visualization Manager:
         Scene Alpha: 0.9
       Value: true
     - Class: rviz_default_plugins/TF
-      Enabled: true
+      Enabled: false
       Name: TF
       Show Axes: true
-      Show Names: true
+      Show Names: false
+      Value: false
+    - Class: rviz_default_plugins/MarkerArray
+      Enabled: true
+      Topic:
+        Depth: 5
+        Durability Policy: Transient Local
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /detected_block/markers
+      Name: Detected Block 50x30x30mm
+      Namespaces:
+        {}
+      Queue Size: 100
       Value: true
   Enabled: true
   Global Options:
     Background Color: 32; 34; 38
-    Fixed Frame: world
+    Fixed Frame: base_link
     Frame Rate: 30
   Name: root
   Tools:

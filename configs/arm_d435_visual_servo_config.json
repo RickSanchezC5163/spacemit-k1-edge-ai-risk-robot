@@ -1,0 +1,160 @@
+{
+  "schema_version": "arm_wrist_visual_servo_v1",
+  "display_name": "D435 blockage tracker",
+  "description": "Chassis-fixed D435 RGB blockage alignment for staging and later depth localization. Arm joint visual servo is not valid for a chassis-fixed camera.",
+  "camera_mount_mode": "CHASSIS_FIXED_D435",
+  "realsense": {
+    "serial": "233622073096",
+    "color_width": 1280,
+    "color_height": 720,
+    "depth_width": 848,
+    "depth_height": 480,
+    "fps": 30,
+    "align_depth_to_color": true
+  },
+  "arm_relative_geometry": {
+    "status": "measured_approximate",
+    "frame_name": "arm_base_bottom_measured",
+    "d435_optical_center_height_ground_m": 0.115,
+    "arm_base_bottom_height_ground_m": 0.1,
+    "arm_base_bottom_behind_d435_m": 0.078,
+    "d435_lateral_offset_from_arm_base_m": 0.0,
+    "assume_camera_level": true,
+    "axis_mapping": "optical_z_forward_to_arm_x_forward,optical_x_right_to_arm_y_right_negative,optical_y_down_to_arm_z_up_negative",
+    "translation_arm_from_camera_m": [0.078, 0.0, 0.015],
+    "measurement_note": "Field-corrected 2026-07-25: subtract 2.2 cm forward from the initial result. The measured +3 cm lateral relationship is represented by shifting the mechanical-arm mount frame +3 cm in the URDF, not by altering D435 measurements."
+  },
+  "depth_localization": {
+    "inner_bbox_fraction": 0.55,
+    "min_depth_m": 0.15,
+    "max_depth_m": 2.0,
+    "depth_inlier_band_m": 0.03,
+    "stable_samples": 12,
+    "max_position_jitter_m": 0.03
+  },
+  "object_model": {
+    "name": "blockage_50x30x30mm",
+    "dimensions_arm_xyz_m": [0.03, 0.03, 0.05],
+    "rests_on_ground": true,
+    "front_surface_to_center_m": 0.015
+  },
+  "rviz": {
+    "frame_id": "base_link",
+    "measured_to_rviz_axis_mapping": "rviz_x=-measured_y,rviz_y=measured_x,rviz_z=measured_z",
+    "coordinate_calibration_offset_m": [0.0063, -0.08, 0.0],
+    "coordinate_calibration_note": "Field calibration 2026-07-26: retain the X residual correction and shift the complete detected block representation by -8 cm on RViz Y.",
+    "marker_topic": "/detected_block/markers",
+    "point_topic": "/detected_block/point",
+    "status_topic": "/detected_block/status",
+    "filter_window": 7,
+    "lost_hold_frames": 12,
+    "trail_max_points": 120,
+    "trail_min_step_m": 0.005,
+    "frame_assumption": "arm_base_bottom_measured is temporarily treated as base_link for visualization only"
+  },
+  "planning_target_calibration": {
+    "status": "rejected_single_pose_offset",
+    "calibrated": false,
+    "calibrated_at": "2026-07-26",
+    "frame_id": "base_link",
+    "tip_link": "link4_tip_link",
+    "sample_count": 27,
+    "reference_detected_block_xyz_m": [0.0647, 0.308, -0.075],
+    "reference_reachable_live_fk_tip_xyz_m": [0.0689, -0.0532, 0.0979],
+    "detected_block_to_reachable_fk_tip_offset_m": [0.0042, -0.3612, 0.1729],
+    "formula": "planned_tip_xyz = detected_block_xyz + detected_block_to_reachable_fk_tip_offset_m + task_offset_xyz",
+    "reference_offset_norm_m": 0.4004715845100624,
+    "recommended_max_block_displacement_m": 0.05,
+    "hardware_motion_sent": false,
+    "rejection_reason": "MoveIt visualization was inconsistent after applying the offset. The 40 cm residual combines TCP/URDF and provisional joint-map errors and is not a valid Cartesian correction.",
+    "note": "Retained as rejected evidence only. Complete TCP definition and multi-pose joint/kinematic calibration before enabling a planning correction."
+  },
+  "display": {
+    "enabled": true,
+    "window_name": "D435 YOLO blockage tracking",
+    "width": 1100,
+    "height": 520,
+    "show_aligned_depth": true,
+    "depth_display_min_m": 0.15,
+    "depth_display_max_m": 1.2
+  },
+  "camera": {
+    "device": "/dev/v4l/by-id/usb-Intel_R__RealSense_TM__Depth_Camera_435_Intel_R__RealSense_TM__Depth_Camera_435_228523025019-video-index0",
+    "width": 1280,
+    "height": 720,
+    "fps": 30,
+    "fourcc": "YUYV"
+  },
+  "observation_pose": {
+    "name": "current_rviz_home_candidate_20260725",
+    "coordinate_system": "simulation_urdf_joint_radians",
+    "joint_positions": {
+      "j1": 0.415948,
+      "j2": -1.5708,
+      "j3": 1.92,
+      "j4": -0.636802
+    },
+    "j4_locked": true
+  },
+  "detector": {
+    "mode": "yolo",
+    "target_class": "blockage",
+    "model": "models/risk_vision/yolov8n_480x640_q_truncated6_balanced_blockage03.onnx",
+    "provider": "cuda",
+    "imgsz": 640,
+    "confidence_min": 0.15,
+    "inference_confidence_floor": 0.15,
+    "iou": 0.45,
+    "max_det": 10,
+    "require_single_detection": true,
+    "hsv_lower": [
+      0,
+      120,
+      80
+    ],
+    "hsv_upper": [
+      10,
+      255,
+      255
+    ],
+    "hsv_min_area_px": 300
+  },
+  "tcp_target_pixel": {
+    "calibrated": true,
+    "u": 797.26,
+    "v": 629.64,
+    "image_width": 1280,
+    "image_height": 720,
+    "sample_count": 20,
+    "max_jitter_px": 2.391,
+    "calibrated_at": "2026-07-25T12:26:59+00:00"
+  },
+  "tracking": {
+    "stable_frames_required": 7,
+    "max_center_jitter_px": 12.0,
+    "deadband_u_px": 10.0,
+    "deadband_v_px": 10.0,
+    "lost_frame_limit": 5,
+    "border_margin_px": 24
+  },
+  "image_jacobian": {
+    "calibrated": false,
+    "joint_order": [
+      "j1",
+      "j2",
+      "j3"
+    ],
+    "pixels_per_radian": null,
+    "damping": 25.0,
+    "gain": 0.35,
+    "max_joint_step_rad": 0.02,
+    "disabled_reason": "D435 is chassis-fixed; arm motion does not move the static object's image point. Use D435 depth plus camera-to-base TF and MoveIt IK."
+  },
+  "output_policy": {
+    "dry_run_only": true,
+    "publish_ros_joint_commands": false,
+    "open_serial_port": false,
+    "require_base_stopped": true,
+    "automatic_retry": false
+  }
+}

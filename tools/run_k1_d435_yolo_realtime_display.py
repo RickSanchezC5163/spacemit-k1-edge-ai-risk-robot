@@ -72,12 +72,18 @@ def select_ort_providers(provider_mode: str) -> List[str]:
     available = ort.get_available_providers()
     if provider_mode == "cpu":
         return ["CPUExecutionProvider"]
+    if provider_mode == "cuda":
+        if "CUDAExecutionProvider" not in available:
+            raise SystemExit(f"CUDAExecutionProvider unavailable: {available}")
+        return ["CUDAExecutionProvider", "CPUExecutionProvider"]
     if provider_mode == "spacemit":
         if "SpaceMITExecutionProvider" not in available:
             raise SystemExit(f"SpaceMITExecutionProvider unavailable: {available}")
         return ["SpaceMITExecutionProvider", "CPUExecutionProvider"]
     if "SpaceMITExecutionProvider" in available:
         return ["SpaceMITExecutionProvider", "CPUExecutionProvider"]
+    if "CUDAExecutionProvider" in available:
+        return ["CUDAExecutionProvider", "CPUExecutionProvider"]
     return ["CPUExecutionProvider"]
 
 
@@ -351,7 +357,7 @@ def parse_args() -> argparse.Namespace:
         default="",
         help="Optional site-packages path for an alternate ONNX Runtime, inserted after cv2 imports.",
     )
-    parser.add_argument("--provider", choices=["auto", "spacemit", "cpu"], default="auto")
+    parser.add_argument("--provider", choices=["auto", "spacemit", "cuda", "cpu"], default="auto")
     parser.add_argument("--video-device", default="/dev/video24")
     parser.add_argument("--pixel-format", default="YUY2", help="GStreamer raw format, D435 color is usually YUY2 on /dev/video24.")
     parser.add_argument("--output-dir", default=DEFAULT_OUTPUT_DIR)

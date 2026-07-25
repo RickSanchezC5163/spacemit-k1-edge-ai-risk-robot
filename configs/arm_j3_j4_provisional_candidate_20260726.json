@@ -1,0 +1,25 @@
+{
+  "schema_version": "arm_j3_j4_provisional_candidate_v1",
+  "status": "rviz_visual_check_only",
+  "approved": false,
+  "j3": {
+    "home": {"pulse_2": 717, "pulse_3": 564, "urdf_rad": 1.92},
+    "scale_source": {
+      "first": {"pulse_2": 706, "pulse_3": 549},
+      "second": {"pulse_2": 706, "pulse_3": 909},
+      "assumed_delta_deg": -90.0
+    },
+    "coupled_geometric_delta_scale": -2.544927232017912,
+    "assumption": "The two captured points define scale only; home is the previously confirmed live pose."
+  },
+  "j4": {
+    "home": {"pulse": 248.0, "urdf_rad": -0.636802},
+    "scale_source": {
+      "first": {"pulse": 233.0, "urdf_deg": -36.48608532013929},
+      "second": {"pulse": 55.0, "urdf_deg": 12.168028454077037}
+    },
+    "deg_per_pulse": -0.2733377189551479,
+    "rad_per_pulse": -0.004770634783272052
+  },
+  "promotion_gate": "Do not use for hardware trajectories until visual sweep and an intermediate validation point pass."
+}
