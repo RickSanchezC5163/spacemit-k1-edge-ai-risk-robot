@@ -29,14 +29,18 @@ set -u
 echo "[integrated-yolo] run_dir=${RUN_DIR}"
 echo "[integrated-yolo] stopping previous YOLO and D435 ROS users"
 pkill -INT -f 'run_prelim_remote_mapping_yolo_arm_demo.py' 2>/dev/null || true
+pkill -INT -f 'run_d435_block_rviz_tracker.py' 2>/dev/null || true
 pkill -INT -f 'realsense2_camera.*rs_launch.py' 2>/dev/null || true
 pkill -INT -f 'realsense2_camera_node' 2>/dev/null || true
 pkill -INT -f 'http.server 8765' 2>/dev/null || true
+pkill -INT -f 'http.server 8766' 2>/dev/null || true
 sleep 3
 pkill -f 'run_prelim_remote_mapping_yolo_arm_demo.py' 2>/dev/null || true
+pkill -f 'run_d435_block_rviz_tracker.py' 2>/dev/null || true
 pkill -f 'realsense2_camera.*rs_launch.py' 2>/dev/null || true
 pkill -f 'realsense2_camera_node' 2>/dev/null || true
 pkill -KILL -f 'http.server 8765' 2>/dev/null || true
+pkill -KILL -f 'http.server 8766' 2>/dev/null || true
 
 echo "[integrated-yolo] waiting for EP/USB resources"
 sleep 8

@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+export FASTDDS_BUILTIN_TRANSPORTS="${FASTDDS_BUILTIN_TRANSPORTS:-UDPv4}"
+
 REPO_DIR="${REPO_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 RUNTIME_DIR="${K1_BOOT_MISSION_RUNTIME_DIR:-${REPO_DIR}/outputs/k1_semantic_boot_mission}"
 PACKAGE_DIR="${K1_BOOT_MISSION_PACKAGE_DIR:-${REPO_DIR}/docs/results/real_k1_semantic_route_light_validation_20260722/manual_voice_route_capture_20260722_233446/final_57_step_live_replay}"

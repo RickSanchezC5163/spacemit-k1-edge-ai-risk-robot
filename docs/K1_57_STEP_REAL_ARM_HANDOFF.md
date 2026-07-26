@@ -36,6 +36,10 @@
 不建议默认绑核。只有实测发现 MoveIt 被 YOLO 长时间抢占时，才设置
 `K1_ARM_CPUSET`，并用 `tools/measure_k1_full_chain_resources.py` 复测。
 
+`prepare` 会先停止旧的 `run_d435_block_rviz_tracker.py` 和 8766 查看器，避免其与
+57 步集成 D435 pipeline 争抢设备；任务查看统一使用 8765。ROS 2 传输固定为
+`FASTDDS_BUILTIN_TRANSPORTS=UDPv4`，规避 K1 上 CLI daemon/共享内存发现异常。
+
 ## 启用
 
 默认模式仍是不会驱动硬件的 `simulated`。修复 CH340/Micro-B 掉线并确认机械臂

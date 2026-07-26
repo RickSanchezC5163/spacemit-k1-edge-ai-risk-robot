@@ -321,6 +321,7 @@ def main() -> int:
     processes: list[subprocess.Popen[Any]] = []
     moveit_started = False
     env = os.environ.copy()
+    env.setdefault("FASTDDS_BUILTIN_TRANSPORTS", "UDPv4")
     env.update(
         {
             "PYTHONUNBUFFERED": "1",
