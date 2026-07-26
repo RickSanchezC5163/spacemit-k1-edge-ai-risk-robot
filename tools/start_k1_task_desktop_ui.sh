@@ -1,19 +1,23 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-REPO_DIR="${REPO_DIR:-/home/soc/edge-ai-robot-k1}"
+REPO_DIR="${REPO_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 PORT="${K1_TASK_DASHBOARD_PORT:-8780}"
 URL="http://127.0.0.1:${PORT}/"
 LOG_DIR="${REPO_DIR}/outputs/k1_task_desktop_ui"
 START_BASE_STANDBY="${K1_TASK_START_BASE_STANDBY:-1}"
 export K1_BATTERY_VOLTAGE_OFFSET_V="${K1_BATTERY_VOLTAGE_OFFSET_V:-0.83}"
 export K1_BATTERY_WARN_V="${K1_BATTERY_WARN_V:-11.10}"
+export K1_TASK_ARM_MODE="${K1_TASK_ARM_MODE:-hardware}"
+export K1_ARM_PORT="${K1_ARM_PORT:-/dev/ttyUSB1}"
+export FASTDDS_BUILTIN_TRANSPORTS="${FASTDDS_BUILTIN_TRANSPORTS:-UDPv4}"
 
 mkdir -p "${LOG_DIR}"
 cd "${REPO_DIR}"
 
 set +u
 source /opt/ros/humble/setup.bash 2>/dev/null || true
+source install/setup.bash 2>/dev/null || true
 source ros2_ws/install/setup.bash 2>/dev/null || true
 set -u
 
