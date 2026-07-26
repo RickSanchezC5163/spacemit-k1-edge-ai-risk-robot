@@ -14,15 +14,112 @@ CMD_SERVO_MOVE = 0x03
 SERVO_IDS = (1, 2, 3, 4, 5)
 JOINT_NAMES = ("j1", "j2", "j3", "j4")
 
-# Ranges covered by the current physical calibration. J4 remains deliberately
-# narrow because its two-point mapping is still provisional.
+# Runtime hardware envelope. J3 is allowed to use the controller's full
+# physical pulse range after operator validation; J4 remains narrow because its
+# two-point mapping is still provisional.
 CONSERVATIVE_PULSE_LIMITS = {
     1: (127, 903),
     2: (44, 717),
-    3: (0, 919),
+    3: (0, 1000),
     4: (200, 300),
     5: (212, 469),
 }
+
+
+def project_joint_trajectory_to_pulse_limits(
+    status: Mapping[str, Any],
+    calibration: ArmJointCalibration,
+    *,
+    gripper_state: str = "fully_open",
+    pulse_limits: Mapping[int, tuple[int, int]] = CONSERVATIVE_PULSE_LIMITS,
+    bisection_iterations: int = 32,
+) -> dict[str, Any]:
+    """Convert a sparse MoveIt path and stop exactly at the hardware boundary.
+
+    MoveIt may produce a valid model-space endpoint that maps beyond a bus
+    servo's pulse range. The returned path keeps every valid prefix point and
+    inserts one interpolated joint-space point on the first invalid segment.
+    This preserves the already collision-checked MoveIt segment while avoiding
+    coarse truncation at the previous sparse waypoint.
+    """
+    if status.get("success") is not True or status.get("state") != "PLANNED":
+        raise ValueError("planner status is not a successful PLANNED result")
+    rows = status.get("execution_candidate_joint_positions_rad")
+    if not isinstance(rows, list) or not rows:
+        raise ValueError("planner status has no execution candidates")
+    if bisection_iterations < 8:
+        raise ValueError("bisection_iterations must be at least 8")
+
+    def convert(row: Sequence[float]) -> tuple[dict[int, int] | None, str | None]:
+        if not isinstance(row, (list, tuple)) or len(row) != len(JOINT_NAMES):
+            return None, "candidate must contain j1-j4"
+        joints = {name: float(value) for name, value in zip(JOINT_NAMES, row)}
+        try:
+            pulses = calibration.urdf_radians_to_pulses(
+                joints,
+                gripper_state=gripper_state,
+            )
+        except Exception as exc:
+            return None, str(exc)
+        errors = _pulse_limit_errors([pulses], pulse_limits)
+        if errors:
+            return None, errors[0]
+        return pulses, None
+
+    selected_rows: list[list[float]] = []
+    selected_pulses: list[dict[int, int]] = []
+    projected = False
+    projection_fraction = 1.0
+    boundary_reason = None
+
+    for index, source_row in enumerate(rows):
+        row = [float(value) for value in source_row]
+        pulses, error = convert(row)
+        if pulses is not None:
+            selected_rows.append(row)
+            selected_pulses.append(pulses)
+            continue
+        if not selected_rows:
+            raise ValueError(f"trajectory starts outside hardware envelope: {error}")
+
+        lower = selected_rows[-1]
+        upper = row
+        low_t = 0.0
+        high_t = 1.0
+        best_row = list(lower)
+        best_pulses = dict(selected_pulses[-1])
+        for _ in range(bisection_iterations):
+            middle = (low_t + high_t) / 2.0
+            candidate = [
+                start + middle * (end - start)
+                for start, end in zip(lower, upper)
+            ]
+            candidate_pulses, _ = convert(candidate)
+            if candidate_pulses is None:
+                high_t = middle
+            else:
+                low_t = middle
+                best_row = candidate
+                best_pulses = candidate_pulses
+
+        if best_pulses != selected_pulses[-1]:
+            selected_rows.append(best_row)
+            selected_pulses.append(best_pulses)
+        projected = True
+        projection_fraction = low_t
+        boundary_reason = f"candidate {index}: {error}"
+        break
+
+    return {
+        "joint_positions_rad": selected_rows,
+        "pulse_trajectory": selected_pulses,
+        "source_candidate_points": len(rows),
+        "selected_candidate_points": len(selected_rows),
+        "exact_target_reached": not projected,
+        "projected_to_hardware_boundary": projected,
+        "projection_fraction_on_final_segment": projection_fraction,
+        "boundary_reason": boundary_reason,
+    }
 
 
 def build_multi_servo_move_packet(

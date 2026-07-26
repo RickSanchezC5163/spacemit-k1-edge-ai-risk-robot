@@ -7,7 +7,9 @@ from src.arm_guarded_serial_trajectory import (
     audit_pulse_trajectory,
     build_multi_servo_move_packet,
     feedback_errors,
+    project_joint_trajectory_to_pulse_limits,
 )
+from src.arm_joint_calibration import ArmJointCalibration
 from tools.run_guarded_arm_trajectory_serial import (
     apply_command_rate_gate,
     gripper_pre_open_targets,
@@ -30,7 +32,7 @@ class ArmGuardedSerialTrajectoryTests(unittest.TestCase):
         candidates = [
             {1: 489, 2: 701, 3: 564, 4: 264, 5: 469},
             {1: 483, 2: 626, 3: 609, 4: 254, 5: 469},
-            {1: 518, 2: 81, 3: 939, 4: 261, 5: 469},
+            {1: 518, 2: 81, 3: 1001, 4: 261, 5: 469},
         ]
         audit = audit_pulse_trajectory(
             candidates,
@@ -41,6 +43,42 @@ class ArmGuardedSerialTrajectoryTests(unittest.TestCase):
         self.assertTrue(audit["ready_for_operator_confirmation"])
         self.assertTrue(audit["selected_prefix_within_calibrated_envelope"])
         self.assertFalse(audit["full_path_within_calibrated_envelope"])
+
+    def test_projects_first_invalid_segment_to_j3_physical_limit(self) -> None:
+        status = {
+            "state": "PLANNED",
+            "success": True,
+            "execution_candidate_joint_positions_rad": [
+                [0.56759, 0.95782, 0.04827, -0.68084],
+                [0.57805, 1.17568, -0.11616, -0.68009],
+            ],
+        }
+        result = project_joint_trajectory_to_pulse_limits(
+            status,
+            ArmJointCalibration.from_file(),
+        )
+        self.assertTrue(result["projected_to_hardware_boundary"])
+        self.assertFalse(result["exact_target_reached"])
+        self.assertEqual(result["pulse_trajectory"][-1][3], 1000)
+        self.assertGreater(result["projection_fraction_on_final_segment"], 0.0)
+        self.assertLess(result["projection_fraction_on_final_segment"], 1.0)
+
+    def test_keeps_fully_valid_trajectory_unchanged(self) -> None:
+        status = {
+            "state": "PLANNED",
+            "success": True,
+            "execution_candidate_joint_positions_rad": [
+                [0.44902, -1.51126, 1.91177, -0.68928],
+                [0.45948, -1.2934, 1.74734, -0.68853],
+            ],
+        }
+        result = project_joint_trajectory_to_pulse_limits(
+            status,
+            ArmJointCalibration.from_file(),
+        )
+        self.assertTrue(result["exact_target_reached"])
+        self.assertFalse(result["projected_to_hardware_boundary"])
+        self.assertEqual(result["selected_candidate_points"], 2)
 
     def test_start_mismatch_is_rejected(self) -> None:
         candidates = [
