@@ -5,6 +5,7 @@ ROOT="${EDGE_AI_ROBOT_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 ARM_PORT="${ARM_PORT:-/dev/arm_hid}"
 POINT_TOPIC="${POINT_TOPIC:-/detected_block/point}"
 OUTPUT_DIR="${OUTPUT_DIR:-$ROOT/outputs/k1_automatic_arm_pick_place}"
+MAX_TRIALS="${MAX_TRIALS:-0}"
 
 if [[ -f /opt/ros/humble/setup.bash ]]; then
   # shellcheck disable=SC1091
@@ -52,7 +53,7 @@ exec python3 tools/run_automatic_arm_yz2_multi_position.py \
   --acknowledge-j3-physical-range \
   --task-mode pick_place \
   --acknowledge-soft-block-pick-place \
-  --max-trials 0 \
+  --max-trials "$MAX_TRIALS" \
   --point-topic "$POINT_TOPIC" \
   --output-dir "$OUTPUT_DIR" \
   --execution-waypoints 48 \

@@ -41,3 +41,17 @@ ARM_PORT=/dev/ttyUSB0 tools/start_k1_automatic_arm_pick_place.sh
 - 夹爪以真机反馈到的持物脉冲继续搬运，不强制压到理论闭合值。
 
 每轮结果写入 `outputs/k1_automatic_arm_pick_place/`。状态必须为 `pick_place_verified_returned_home` 才算成功；任何 Home、轨迹、速率或反馈检查失败都会停止该轮。
+
+## 接入 57 步任务
+
+57 步任务不再启动第二套 D435/YOLO。现有风险识别进程把当前 detection 的
+`camera_point_xyz_m` 写入 `alarm_state.json`，
+`publish_k1_arm_target_from_risk_state.py` 使用已标定的 D435 到机械臂坐标关系发布
+`/detected_block/point`，再由 `run_k1_real_arm_handoff.py` 执行单轮动作。
+
+交接器会持续检查控制器 HTTP 状态中的 `motion.state`、里程计新鲜度、线速度和
+角速度；机械臂设备节点消失或重新枚举时立即终止后续指令。正常动作完成后还必须
+满足物块连续两帧消失，或相对原位置移动至少 `5 cm`，才允许 57 步从第 28 步继续。
+
+`--no-feedback-bridge` 用于交接模式，防止自动任务结束后遗留串口轮询进程。连续
+独立测试仍保留默认反馈桥行为。

@@ -190,6 +190,32 @@ bash tools/build_k1_pyrealsense2_binding.sh /path/to/librealsense-2.55.1
 2. 25 个已有 RRT 结果中包含 11 次 `progress_timeout` 和 6 次角向 `physical_stuck`，高负载时 Nav2 controller 仍偶发控制周期超时。
 3. USB 核验子进程当前未加载 SpaceMIT EP，会回退 CPU；主 D435 YOLO 不受影响，仍使用 SpaceMIT EP。
 
+### 57 步真实机械臂交接
+
+57 步任务在第 27 步后保持底盘停车，并可选择执行一次已验证的
+`夹取 -> 抬升 -> J1 路边转移 -> 放置 -> 回 Home` 路径。成功且后验确认物块离开原位置后从第 28 步继续；任一检查失败都保持停车。
+
+```bash
+cd ~/spacemit-k1-edge-ai-risk-robot
+export K1_BOOT_MISSION_ARM_MODE=hardware
+export K1_ARM_PORT=/dev/ttyUSB1  # 正式部署应替换为稳定的 /dev/serial/by-path 名称
+export K1_ARM_HANDOFF_TIMEOUT_S=90
+export K1_ARM_RESPONSE_TIMEOUT_S=10
+export K1_ARM_NO_RESPONSE_POLICY=continue
+bash tools/run_k1_semantic_boot_mission.sh prepare
+bash tools/run_k1_semantic_boot_mission.sh start
+```
+
+资源策略：继续复用 57 步已经打开的 D435 和 SpaceMIT EP YOLO，只增加轻量
+`alarm_state.json -> /detected_block/point` 适配器；MoveIt 使用无 RViz 的 headless
+模式；总线舵机反馈预检降到 `2 Hz`，动作阶段串口由单进程独占；BLAS/OpenMP
+线程均限制为 1。默认仍是 `simulated`，当前 CH340/Micro-B 重新枚举问题修复前不要启用上述 `hardware` 模式。完整说明见
+[`docs/K1_57_STEP_REAL_ARM_HANDOFF.md`](docs/K1_57_STEP_REAL_ARM_HANDOFF.md)。
+
+这里的 `10s` 是进程响应期限，不是整套机械臂动作期限。交接器在 10 秒内写入
+`progress.json` 即视为已响应；若连心跳都没有，任务先终止机械臂进程组，再记录
+`skipped_no_response` 并从第 28 步继续，不声明除障成功。
+
 自适应横平竖直可视化：
 
 ```bash

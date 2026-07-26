@@ -817,6 +817,14 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--baud", type=int, default=9600)
     parser.add_argument("--timeout-s", type=float, default=0.3)
     parser.add_argument("--read-attempts", type=int, default=3)
+    parser.add_argument(
+        "--no-feedback-bridge",
+        action="store_true",
+        help=(
+            "Do not leave the read-only servo feedback bridge running after the "
+            "cycle. The 57-step handoff uses this to preserve exclusive serial ownership."
+        ),
+    )
     return parser
 
 
@@ -867,7 +875,8 @@ def main() -> int:
             print(json.dumps(report, ensure_ascii=False), flush=True)
             return 0
         finally:
-            start_feedback_bridge(args, resume_dir)
+            if not args.no_feedback_bridge:
+                start_feedback_bridge(args, resume_dir)
 
     rclpy.init()
     node = ObservationNode(args.point_topic)
@@ -927,7 +936,8 @@ def main() -> int:
             hardware_report = executor.execute_cycle(projected["pulse_trajectory"])
             write_json(trial_dir / "hardware_cycle.json", hardware_report)
             previous_block = block
-            feedback_process = start_feedback_bridge(args, trial_dir)
+            if not args.no_feedback_bridge:
+                feedback_process = start_feedback_bridge(args, trial_dir)
             node.wait_for_home(tolerance_rad=args.home_tolerance_rad, timeout_s=10.0)
             summary = {
                 "trial": trial_index,
@@ -949,7 +959,10 @@ def main() -> int:
         write_json(run_dir / "fatal_error.json", {"error": str(exc), "trial": trial_index})
         raise
     finally:
-        if feedback_process is None or feedback_process.poll() is not None:
+        if (
+            not args.no_feedback_bridge
+            and (feedback_process is None or feedback_process.poll() is not None)
+        ):
             try:
                 start_feedback_bridge(args, run_dir)
             except Exception:

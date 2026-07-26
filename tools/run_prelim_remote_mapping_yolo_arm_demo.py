@@ -1462,6 +1462,8 @@ class PrelimDemoNode(Node):
                     "class_name": det.get("class_name"),
                     "confidence": det.get("confidence"),
                     "distance_m": det.get("depth_median_m"),
+                    "camera_point_xyz_m": det.get("camera_point_xyz_m"),
+                    "base_point_xyz_m": det.get("base_point_xyz_m"),
                     "projection_status": (det.get("risk_observation") or {}).get("projection_status"),
                     "spatial_fusion": det.get("spatial_fusion"),
                     "auto_risk_gate": det.get("auto_risk_gate"),
