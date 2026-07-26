@@ -70,6 +70,7 @@ def generate_launch_description():
     scene_monitor = load_yaml(moveit_share_dir, "config/planning_scene_monitor.yaml")
     attach_to_chassis = LaunchConfiguration("attach_to_chassis")
     use_joint_state_gui = LaunchConfiguration("use_joint_state_gui")
+    use_rviz = LaunchConfiguration("use_rviz")
 
     move_group_params = [
         robot_description,
@@ -99,6 +100,11 @@ def generate_launch_description():
                     "Start joint_state_publisher_gui. Set false when real arm "
                     "feedback owns /joint_states."
                 ),
+            ),
+            DeclareLaunchArgument(
+                "use_rviz",
+                default_value="true",
+                description="Start RViz. Disable for headless K1 deployment.",
             ),
             Node(
                 package="tf2_ros",
@@ -149,6 +155,7 @@ def generate_launch_description():
                     joint_limits,
                     ompl,
                 ],
+                condition=IfCondition(use_rviz),
             ),
         ]
     )
