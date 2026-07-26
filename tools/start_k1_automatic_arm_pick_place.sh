@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ROOT="${EDGE_AI_ROBOT_ROOT:-$HOME/edge-ai-robot-k1}"
+ROOT="${EDGE_AI_ROBOT_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 ARM_PORT="${ARM_PORT:-/dev/arm_hid}"
 POINT_TOPIC="${POINT_TOPIC:-/detected_block/point}"
 OUTPUT_DIR="${OUTPUT_DIR:-$ROOT/outputs/k1_automatic_arm_pick_place}"

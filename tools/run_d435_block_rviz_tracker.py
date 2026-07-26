@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import sys
 import time
 from collections import deque
@@ -81,6 +82,12 @@ def main() -> int:
 
     config_path = ROOT / "configs" / "arm_d435_visual_servo_config.json"
     config = json.loads(config_path.read_text(encoding="utf-8"))
+    if os.environ.get("ARM_D435_PROVIDER"):
+        config["detector"]["provider"] = os.environ["ARM_D435_PROVIDER"]
+    if os.environ.get("ARM_D435_DISPLAY") is not None:
+        config.setdefault("display", {})["enabled"] = os.environ[
+            "ARM_D435_DISPLAY"
+        ].lower() in {"1", "true", "yes", "on"}
     streams = config["realsense"]
     depth_config = config["depth_localization"]
     geometry = config["arm_relative_geometry"]
@@ -142,11 +149,13 @@ def main() -> int:
     dimensions = [float(value) for value in object_model["dimensions_arm_xyz_m"]]
     previous_frame_time = time.perf_counter()
     display_fps = 0.0
+    web_dir = Path(
+        os.environ.get("ARM_D435_WEB_DIR", ROOT / "outputs" / "k1_yolo_web")
+    )
+    web_dir.mkdir(parents=True, exist_ok=True)
 
     def show_yolo(frame, depth_m, detections, selected, reason: str) -> bool:
         nonlocal previous_frame_time, display_fps
-        if not window_enabled:
-            return True
         now = time.perf_counter()
         instant_fps = 1.0 / max(1e-6, now - previous_frame_time)
         previous_frame_time = now
@@ -236,6 +245,23 @@ def main() -> int:
             display_frame = np.hstack((overlay, depth_overlay))
         else:
             display_frame = overlay
+        cv2.imwrite(str(web_dir / "latest_overlay.jpg"), display_frame)
+        status = {
+            "updated_unix_s": round(time.time(), 3),
+            "state": reason,
+            "detection_count": len(detections),
+            "selected_confidence": (
+                None if selected is None else round(float(selected["confidence"]), 4)
+            ),
+            "infer_fps": round(infer_fps, 3),
+            "loop_fps": round(display_fps, 3),
+            "providers": getattr(detector, "active_providers", []),
+        }
+        temporary = web_dir / "status.json.tmp"
+        temporary.write_text(json.dumps(status, ensure_ascii=False), encoding="utf-8")
+        temporary.replace(web_dir / "status.json")
+        if not window_enabled:
+            return True
         cv2.imshow(window_name, display_frame)
         return (cv2.waitKey(1) & 0xFF) not in (ord("q"), 27)
 
